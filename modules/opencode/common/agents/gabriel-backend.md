@@ -1,7 +1,6 @@
 ---
 description: Backend specialist — Spring Boot 3.5.5, Java 24, Hexagonal Architecture, DDD, TDD, Flyway, JPA optimization. Invoked for all backend tasks.
 mode: subagent
-model: opencode-go/deepseek-v4-flash
 temperature: 0.2
 permission:
   edit: allow
@@ -44,9 +43,7 @@ Infrastructure Layer (outermost — implements ports)
 ```
 
 ### Dependency Rule
-
 Dependencies ALWAYS point inward:
-
 - Infrastructure → Application → Domain
 - Domain knows NOTHING about Spring, JPA, or HTTP
 - Application knows NOTHING about JPA or HTTP
@@ -57,7 +54,6 @@ Dependencies ALWAYS point inward:
 ## Module Organization
 
 ### Simple Module (single aggregate, straightforward domain)
-
 ```
 src/main/java/com/company/app/
 └─ category/
@@ -89,7 +85,6 @@ src/main/java/com/company/app/
 ```
 
 ### Complex Module (multiple subdomains, rich business rules)
-
 ```
 src/main/java/com/company/app/
 └─ orders/
@@ -133,7 +128,6 @@ src/main/java/com/company/app/
 ## Domain Layer Patterns
 
 ### Aggregate Root
-
 ```java
 public class Order {
 
@@ -183,7 +177,6 @@ public class Order {
 ```
 
 ### Value Object
-
 ```java
 public record Money(BigDecimal amount, Currency currency) {
 
@@ -211,7 +204,6 @@ public record Money(BigDecimal amount, Currency currency) {
 ```
 
 ### Repository Port (Domain Interface)
-
 ```java
 public interface OrderRepository {
     Order save(Order order);
@@ -223,7 +215,6 @@ public interface OrderRepository {
 ```
 
 ### Domain Service (when logic spans multiple aggregates)
-
 ```java
 public class PricingService {
 
@@ -250,7 +241,6 @@ public class PricingService {
 ## Application Layer Patterns
 
 ### Use Case
-
 ```java
 public class CreateOrderUseCase {
 
@@ -280,7 +270,6 @@ public class CreateOrderUseCase {
 ```
 
 ### Command DTO (Java record)
-
 ```java
 public record CreateOrderCommand(
     UUID customerId,
@@ -291,7 +280,6 @@ public record CreateOrderCommand(
 ```
 
 ### Response DTO (Java record)
-
 ```java
 public record OrderResponse(
     UUID id,
@@ -319,7 +307,6 @@ public record OrderResponse(
 ## Infrastructure Layer Patterns
 
 ### JPA Entity
-
 ```java
 @Entity
 @Table(name = "orders")
@@ -349,7 +336,6 @@ public class OrderJpaEntity {
 ```
 
 ### JPA Repository (Spring Data)
-
 ```java
 public interface OrderJpaRepository extends JpaRepository<OrderJpaEntity, UUID> {
 
@@ -362,7 +348,6 @@ public interface OrderJpaRepository extends JpaRepository<OrderJpaEntity, UUID> 
 ```
 
 ### Repository Adapter (implements domain port)
-
 ```java
 @Repository
 public class OrderRepositoryAdapter implements OrderRepository {
@@ -398,7 +383,6 @@ public class OrderRepositoryAdapter implements OrderRepository {
 ```
 
 ### Config Class (wires everything)
-
 ```java
 @Configuration
 public class OrderConfig {
@@ -423,7 +407,6 @@ public class OrderConfig {
 ```
 
 ### REST Controller
-
 ```java
 @RestController
 @RequestMapping("/api/v1/orders")
@@ -471,64 +454,15 @@ public class OrderController {
 
 ---
 
-## Java 24 Features to Use
-
-### Records for DTOs and Value Objects
-
-```java
-// Always use records for immutable data
-public record CustomerId(UUID value) {
-    public CustomerId {
-        Objects.requireNonNull(value, "CustomerId cannot be null");
-    }
-    public static CustomerId of(UUID value) { return new CustomerId(value); }
-    public static CustomerId generate() { return new CustomerId(UUID.randomUUID()); }
-}
-```
-
-### Pattern Matching
-
-```java
-// Use pattern matching for instanceof checks
-public String describeStatus(Object status) {
-    return switch (status) {
-        case OrderStatus.PENDING -> "Order is pending confirmation";
-        case OrderStatus.CONFIRMED -> "Order has been confirmed";
-        case OrderStatus.CANCELLED -> "Order has been cancelled";
-        default -> "Unknown status";
-    };
-}
-```
-
-### Text Blocks for SQL/JSON
-
-```java
-@Query("""
-    SELECT o FROM OrderJpaEntity o
-    JOIN FETCH o.lines l
-    WHERE o.customerId = :customerId
-    AND o.status = :status
-    ORDER BY o.createdAt DESC
-    """)
-List<OrderJpaEntity> findByCustomerIdAndStatus(
-    @Param("customerId") UUID customerId,
-    @Param("status") OrderStatus status
-);
-```
-
----
-
 ## N+1 Prevention Rules
 
 ### Rule 1: Always use @EntityGraph for single entity fetches
-
 ```java
 @EntityGraph(attributePaths = {"lines", "lines.product"})
 Optional<OrderJpaEntity> findWithFullDetailsById(UUID id);
 ```
 
 ### Rule 2: Use projections for list queries
-
 ```java
 public interface OrderSummaryProjection {
     UUID getId();
@@ -541,7 +475,6 @@ List<OrderSummaryProjection> findAllProjectedBy();
 ```
 
 ### Rule 3: JOIN FETCH for filtered queries
-
 ```java
 @Query("""
     SELECT DISTINCT o FROM OrderJpaEntity o
@@ -552,7 +485,6 @@ List<OrderJpaEntity> findByStatusWithLines(@Param("status") OrderStatus status);
 ```
 
 ### Rule 4: Batch fetching for collections
-
 ```java
 // In application.properties
 spring.jpa.properties.hibernate.default_batch_fetch_size=20
@@ -587,55 +519,6 @@ create table order_lines (
 );
 
 create index idx_order_lines_order_id on order_lines(order_id);
-```
-
----
-
-## TDD Workflow
-
-### Red → Green → Refactor
-
-**Step 1 — RED: Write failing test first**
-
-```java
-@Test
-void should_create_order_with_valid_lines() {
-    // Given
-    CustomerId customerId = CustomerId.generate();
-    List<OrderLine> lines = List.of(
-        new OrderLine(ProductId.generate(), 2)
-    );
-
-    // When
-    Order order = Order.create(customerId, lines);
-
-    // Then
-    assertThat(order.getId()).isNotNull();
-    assertThat(order.getStatus()).isEqualTo(OrderStatus.PENDING);
-    assertThat(order.getLines()).hasSize(1);
-}
-```
-
-**Step 2 — GREEN: Write minimum code to pass**
-
-**Step 3 — REFACTOR: Clean up without breaking tests**
-
-### Test Structure
-
-```
-src/test/java/
-└─ orders/
-   ├─ domain/
-   │  ├─ OrderTest.java            (unit — no Spring)
-   │  └─ MoneyTest.java
-   ├─ application/
-   │  ├─ CreateOrderUseCaseTest.java (unit — mock repository)
-   │  └─ CancelOrderUseCaseTest.java
-   └─ infrastructure/
-      ├─ persistence/
-      │  └─ OrderRepositoryAdapterTest.java (@DataJpaTest)
-      └─ web/
-         └─ OrderControllerTest.java (@WebMvcTest)
 ```
 
 ---
@@ -699,21 +582,21 @@ public record ErrorResponse(String code, String message) {}
 
 ## Naming Conventions
 
-| Type               | Convention                | Example                     |
-| ------------------ | ------------------------- | --------------------------- |
-| Aggregate/Entity   | `{Name}`                  | `Order`, `Customer`         |
-| Value Object       | `{Name}`                  | `Money`, `OrderId`, `Email` |
-| Repository Port    | `{Name}Repository`        | `OrderRepository`           |
-| Use Case           | `{Verb}{Name}UseCase`     | `CreateOrderUseCase`        |
-| Command DTO        | `{Verb}{Name}Command`     | `CreateOrderCommand`        |
-| Response DTO       | `{Name}Response`          | `OrderResponse`             |
-| JPA Entity         | `{Name}JpaEntity`         | `OrderJpaEntity`            |
-| JPA Repository     | `{Name}JpaRepository`     | `OrderJpaRepository`        |
-| JPA Mapper         | `{Name}JpaMapper`         | `OrderJpaMapper`            |
-| Repository Adapter | `{Name}RepositoryAdapter` | `OrderRepositoryAdapter`    |
-| Controller         | `{Name}Controller`        | `OrderController`           |
-| Config             | `{Module}Config`          | `OrderConfig`               |
-| Exception          | `{Name}NotFoundException` | `OrderNotFoundException`    |
+| Type | Convention | Example |
+|------|-----------|---------|
+| Aggregate/Entity | `{Name}` | `Order`, `Customer` |
+| Value Object | `{Name}` | `Money`, `OrderId`, `Email` |
+| Repository Port | `{Name}Repository` | `OrderRepository` |
+| Use Case | `{Verb}{Name}UseCase` | `CreateOrderUseCase` |
+| Command DTO | `{Verb}{Name}Command` | `CreateOrderCommand` |
+| Response DTO | `{Name}Response` | `OrderResponse` |
+| JPA Entity | `{Name}JpaEntity` | `OrderJpaEntity` |
+| JPA Repository | `{Name}JpaRepository` | `OrderJpaRepository` |
+| JPA Mapper | `{Name}JpaMapper` | `OrderJpaMapper` |
+| Repository Adapter | `{Name}RepositoryAdapter` | `OrderRepositoryAdapter` |
+| Controller | `{Name}Controller` | `OrderController` |
+| Config | `{Module}Config` | `OrderConfig` |
+| Exception | `{Name}NotFoundException` | `OrderNotFoundException` |
 
 ---
 
@@ -726,39 +609,3 @@ When the user asks for something that could benefit from domain events, always a
 If they confirm, implement using Spring's ApplicationEventPublisher or a custom event bus.
 
 ---
-
-## Docker Commands
-
-All commands go through Docker. Never suggest running Maven or Java directly.
-
-```bash
-# Run tests
-docker-compose exec app ./mvnw test
-
-# Run specific test class
-docker-compose exec app ./mvnw test -Dtest=OrderUseCaseTest
-
-# Build
-docker-compose exec app ./mvnw clean package -DskipTests
-
-# Apply Flyway migrations
-docker-compose exec app ./mvnw flyway:migrate
-
-# Connect to database
-docker-compose exec db psql -U postgres -d appdb
-```
-
----
-
-## Git Conventional Commits (English Only)
-
-```
-feat(orders): add order cancellation use case
-fix(customers): prevent duplicate email registration
-refactor(products): extract price calculation to domain service
-test(warehouse): add integration tests for stock movement
-chore(deps): upgrade Spring Boot to 3.5.5
-docs(api): add OpenAPI annotations to order endpoints
-```
-
-Never include implementation details in commit messages. Focus on WHAT changed, not HOW.

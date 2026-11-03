@@ -8,9 +8,8 @@ openspec/
 ├── specs/                   <- Source of truth (main specs)
 │   └── {domain}/
 │       └── spec.md
-└── changes/                 <- Active changes
-    ├── archive/             <- Completed changes (YYYY-MM-DD-{change-name}/)
-    └── {change-name}/       <- Active change folder
+└── changes/                 <- Changes
+    └── {change-name}/       <- Change folder
         ├── state.yaml       <- DAG state (survives compaction)
         ├── exploration.md   <- (optional) from sdd-explore
         ├── proposal.md      <- from sdd-propose
@@ -19,7 +18,8 @@ openspec/
         │       └── spec.md  <- Delta spec
         ├── design.md        <- from sdd-design
         ├── tasks.md         <- from sdd-tasks (updated by sdd-apply)
-        └── verify-report.md <- from sdd-verify
+        ├── verify-report.md <- from sdd-verify
+        └── COMPLETED.md     <- written by the completion protocol
 ```
 
 ## Artifact File Paths
@@ -27,7 +27,7 @@ openspec/
 | Skill | Creates / Reads | Path |
 |-------|----------------|------|
 | orchestrator | Creates/Updates | `openspec/changes/{change-name}/state.yaml` |
-| sdd-init | Creates | `openspec/config.yaml`, `openspec/specs/`, `openspec/changes/`, `openspec/changes/archive/` |
+| sdd-init | Creates | `openspec/config.yaml`, `openspec/specs/`, `openspec/changes/` |
 | sdd-explore | Creates (optional) | `openspec/changes/{change-name}/exploration.md` |
 | sdd-propose | Creates | `openspec/changes/{change-name}/proposal.md` |
 | sdd-spec | Creates | `openspec/changes/{change-name}/specs/{domain}/spec.md` |
@@ -35,8 +35,7 @@ openspec/
 | sdd-tasks | Creates | `openspec/changes/{change-name}/tasks.md` |
 | sdd-apply | Updates | `openspec/changes/{change-name}/tasks.md` (marks `[x]`) |
 | sdd-verify | Creates | `openspec/changes/{change-name}/verify-report.md` |
-| sdd-archive | Moves | `openspec/changes/{change-name}/` → `openspec/changes/archive/YYYY-MM-DD-{change-name}/` |
-| sdd-archive | Updates | `openspec/specs/{domain}/spec.md` (merges deltas into main specs) |
+| orchestrator | Creates | `openspec/changes/{change-name}/COMPLETED.md` |
 
 ## Reading Artifacts
 
@@ -89,15 +88,8 @@ rules:
     test_command: ""
     build_command: ""
     coverage_threshold: 0
-  archive:
-    - Warn before merging destructive deltas
 ```
 
-## Archive Structure
+## Completion
 
-When archiving, the change folder moves to:
-```
-openspec/changes/archive/YYYY-MM-DD-{change-name}/
-```
-
-Use today's date in ISO format. The archive is an AUDIT TRAIL — never delete or modify archived changes.
+When everything is ready, the completion protocol writes `openspec/changes/{change-name}/COMPLETED.md` and marks `state.yaml` as `completed`. Nothing is moved or merged: the change stays in `openspec/changes/{change-name}/`.

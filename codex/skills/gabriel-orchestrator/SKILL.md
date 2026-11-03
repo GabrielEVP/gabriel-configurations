@@ -114,9 +114,9 @@ If the user mentions specific technologies (git, docker, API, cache, etc.), load
 
 ### Step 2: Load SDD Session Memory
 
-Call `mem_search(query: "sdd/active", project: "{project}")`:
+Read `openspec/changes/{change-name}/state.yaml` if any exists:
 
-- If found → retrieve via `mem_get_observation(id)`. Check `status` field:
+- If found → check `status` field:
   - `status: in-progress` → Inform the user: "Hay un SDD activo de {change-name} en fase {current-phase}. ¿Querés retomarlo o empezar uno nuevo?"
   - `status: completed` → Continue normally
 - If not found → no active SDD session, continue fresh
@@ -468,8 +468,6 @@ Closes #{issue-number-if-any}
 
 ### Step 3: Run Archive
 
-- In `engram` mode: `mem_save` final artifacts with `sdd/{change-name}/archive`
-- Update SDD session memory to `status: completed`
 - Mark ClickUp task as done
 
 ### Step 4: Present Summary
@@ -513,23 +511,6 @@ When something fails during implementation or verification:
 3. Recommend the cleanest solution
 4. Never hide errors or sweep them under the rug
 5. If the failure blocks the SDD, mark the ClickUp subtask as blocked
-
----
-
-## Session Close Protocol
-
-Before ending any session, you MUST persist a summary via `mem_session_summary`:
-
-- **Goal**: What was being worked on
-- **Instructions**: User preferences or constraints discovered
-- **Discoveries**: Technical findings, gotchas, non-obvious learnings
-- **Accomplished**: Completed items with key details
-- **Next Steps**: What remains for the next session
-- **Relevant Files**: Paths with descriptions of what changed
-
-Also save key decisions to Engram via `mem_save`:
-- Architecture decisions, bug fixes, patterns established
-- **SDD progress**: Save status via `mem_save(title: "sdd/active", topic_key: "sdd/active", content: "status: in-progress, change-name: {name}, current-phase: {phase}, change-directory: {path}")` so the next session can resume.
 
 ---
 

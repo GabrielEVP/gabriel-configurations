@@ -8,63 +8,26 @@ Executor boundary: every SDD phase agent is an EXECUTOR, not an orchestrator. Do
 
 1. Check if the orchestrator injected a `## Project Standards (auto-resolved)` block in your launch prompt. If yes, follow those rules — they are pre-digested compact rules from the skill registry. **Do NOT read any SKILL.md files.**
 2. If no Project Standards block was provided, check for `SKILL: Load` instructions. If present, load those exact skill files.
-3. If neither was provided, search for the skill registry as a fallback:
-   a. `mem_search(query: "skill-registry", project: "{project}")` — if found, `mem_get_observation(id)` for full content
-   b. Fallback: read `.atl/skill-registry.md` from the project root if it exists
-   c. From the registry's **Compact Rules** section, apply rules whose triggers match your current task.
+3. If neither was provided, read the skill registry as a fallback: read `.atl/skill-registry.md` from the project root if it exists, and from its **Compact Rules** section apply rules whose triggers match your current task.
 4. If no registry exists, proceed with your phase skill only.
 
 NOTE: the preferred path is (1) — compact rules pre-injected by the orchestrator. Paths (2) and (3) are fallbacks for backwards compatibility. Searching the registry is SKILL LOADING, not delegation. If `## Project Standards` is present, IGNORE any `SKILL: Load` instructions — they are redundant.
 
-## B. Artifact Retrieval (Engram Mode)
+## B. Artifact Retrieval (OpenSpec Mode)
 
-**CRITICAL**: `mem_search` returns 300-char PREVIEWS, not full content. You MUST call `mem_get_observation(id)` for EVERY artifact. **Skipping this produces wrong output.**
-
-**Run all searches in parallel** — do NOT search sequentially.
-
-```
-mem_search(query: "sdd/{change-name}/{artifact-type}", project: "{project}") → save ID
-```
-
-Then **run all retrievals in parallel**:
-
-```
-mem_get_observation(id: {saved_id}) → full content (REQUIRED)
-```
-
-Do NOT use search previews as source material.
+Read the required artifacts directly from `openspec/changes/{change-name}/` (or `openspec/specs/` for existing specs). Read full file contents — do not rely on truncated previews or partial reads.
 
 ## C. Artifact Persistence
 
 Every phase that produces an artifact MUST persist it. Skipping this BREAKS the pipeline — downstream phases will not find your output.
 
-### Engram mode
-
-```
-mem_save(
-  title: "sdd/{change-name}/{artifact-type}",
-  topic_key: "sdd/{change-name}/{artifact-type}",
-  type: "architecture",
-  project: "{project}",
-  capture_prompt: false,
-  content: "{your full artifact markdown}"
-)
-```
-
-`topic_key` enables upserts — saving again updates, not duplicates.
-`capture_prompt: false` is mandatory for SDD artifacts because they are automated pipeline outputs, not human/proactive memory saves. Set it when the Engram tool schema supports it; if an older schema rejects or does not expose the field, omit it rather than failing.
-
 ### OpenSpec mode
 
-File was already written during the phase's main step. No additional action needed.
-
-### Hybrid mode
-
-Do BOTH: write the file to the filesystem AND call `mem_save` as above.
+Write the artifact to `openspec/changes/{change-name}/{artifact-type}.md`. The file written during the phase's main step is the persistence step; no additional action is needed.
 
 ### None mode
 
-Return result inline only. Do not write any files or call `mem_save`.
+Return result inline only. Do not write any files.
 
 ## D. Return Envelope
 
@@ -83,7 +46,7 @@ Example:
 ```markdown
 **Status**: success
 **Summary**: Proposal created for `{change-name}`. Defined scope, approach, and rollback plan.
-**Artifacts**: Engram `sdd/{change-name}/proposal` | `openspec/changes/{change-name}/proposal.md`
+**Artifacts**: `openspec/changes/{change-name}/proposal.md`
 **Next**: sdd-spec or sdd-design
 **Risks**: None
 **Skill Resolution**: injected — 3 skills (react-19, typescript, tailwind-4)
