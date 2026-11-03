@@ -1,6 +1,6 @@
 # Skill Resolver — Universal Protocol
 
-Any agent that **delegates work to sub-agents** MUST follow this protocol to resolve and inject relevant skills. This applies to the ATL orchestrator, judgment-day, pr-review, and ANY future skill or workflow that launches sub-agents.
+Any agent that **delegates work to sub-agents** MUST follow this protocol to resolve and inject relevant skills. This applies to the ATL orchestrator and ANY future skill or workflow that launches sub-agents.
 
 ## Why This Exists
 
@@ -18,9 +18,8 @@ The registry contains a **Compact Rules** section with pre-digested rules per sk
 
 Resolution order:
 1. Already cached from earlier in this session? → use cache
-2. `mem_search(query: "skill-registry", project: "{project}")` → `mem_get_observation(id)` for full content
-3. Fallback: read `.atl/skill-registry.md` from the project root if it exists
-4. No registry found? → proceed without skills (but warn the user: "No skill registry found — sub-agents will work without project-specific standards. Run `skill-registry` to fix this.")
+2. Read `.atl/skill-registry.md` from the project root if it exists
+3. No registry found? → proceed without skills (but warn the user: "No skill registry found — sub-agents will work without project-specific standards. Run `skill-registry` to fix this.")
 
 ### Step 2: Match Relevant Skills
 
@@ -86,7 +85,7 @@ If more than **5 skill blocks** match, keep only the 5 most relevant (prioritize
 ## Compaction Safety
 
 This protocol is compaction-safe because:
-- The registry lives in engram/filesystem, not in the orchestrator's memory
+- The registry lives in the filesystem, not in the orchestrator's memory
 - Each delegation re-reads the registry if needed (Step 1 handles cache miss)
 - Compact rules are copied into each sub-agent's prompt at launch time — even if the orchestrator forgets, the sub-agents already have the rules
 
@@ -109,6 +108,4 @@ This prevents silent degradation where the orchestrator forgets skills after com
 ## Integration Points
 
 - **ATL Orchestrator**: follows this protocol for ALL delegations (SDD and non-SDD)
-- **judgment-day**: follows this protocol before launching Judge A, Judge B, and Fix Agent
-- **pr-review**: already has internal skill loading — should migrate to this protocol for consistency
 - **Any future skill that delegates**: MUST reference this protocol
