@@ -3,6 +3,5 @@
   "sounds": {
     "enabled": true
   },
-  "minimum_contrast": 1,
-  "font_size": 14
+  "minimum_contrast": 1
 }
