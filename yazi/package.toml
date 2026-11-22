@@ -1,0 +1,7 @@
+[plugin]
+deps = []
+
+[[flavor.deps]]
+use = "damjee/onedark"
+rev = "3735edb"
+hash = "271fb4c548cebe08a557802d7dc89316"
