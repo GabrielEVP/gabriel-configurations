@@ -8,8 +8,9 @@ return {
         or vim.fn.executable("java") == 1 and "java"
         or nil
 
-      if java_exec then
-        opts.cmd = { vim.fn.exepath("jdtls"), "--java-executable", java_exec }
+      local jdtls = vim.fn.exepath("jdtls")
+      if java_exec and jdtls ~= "" then
+        opts.cmd = { jdtls, "--java-executable", java_exec }
       end
 
       -- Spring Boot / enhanced Java settings
