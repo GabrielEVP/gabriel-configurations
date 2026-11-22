@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar, v_virtual_list, v_resizable, resizable_panel } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, shared, setShared, home } from "herdr";
+import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, shared, setShared, home, props, closeOverlay } from "herdr";
 
 // Surfaces come from Herdr (and the panel draws no background of its own);
 // only the code colours come from Atom One Dark.
@@ -22,6 +22,9 @@ const MAX_FILE_CHARS = 10000000;
 const HEADER_HEIGHT = 42;
 const SELECTOR_HEIGHT = 34;
 const MENU_TOP = HEADER_HEIGHT + SELECTOR_HEIGHT - 2;
+const TAB_WIDTH = 4;
+const CHAR_WIDTH = 7;
+const ROW_CHROME_WIDTH = 110;
 
 function location() {
   const space = spaces().find((s) => s.active), f = focused();
@@ -156,6 +159,24 @@ function parseNumstat(stdout) {
   return stats;
 }
 
+// Tabs render wider than one cell; expanding them keeps the measured width in
+// step with what is drawn, so long lines scroll instead of being clipped.
+function expandTabs(text) {
+  if (!text.includes("\t")) return text;
+  let out = "", col = 0;
+  for (const ch of text) {
+    if (ch === "\t") {
+      const pad = TAB_WIDTH - (col % TAB_WIDTH);
+      out += " ".repeat(pad);
+      col += pad;
+    } else {
+      out += ch;
+      col += 1;
+    }
+  }
+  return out;
+}
+
 // Numbers each diff line once, so a frame only draws the rows on screen.
 function diffRows(lines) {
   let old = 0, next = 0;
@@ -163,16 +184,17 @@ function diffRows(lines) {
     const match = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(line);
     if (match) { old = +match[1]; next = +match[2]; return { kind: "@", text: line }; }
     const kind = line[0];
-    if (kind === "-") return { kind, number: old++, text: line.slice(1) || " " };
-    if (kind === "+") return { kind, number: next++, text: line.slice(1) || " " };
-    if (kind === " ") { old++; return { kind, number: next++, text: line.slice(1) || " " }; }
-    return { kind: "", text: line };
+    if (kind === "-") return { kind, number: old++, text: expandTabs(line.slice(1) || " ") };
+    if (kind === "+") return { kind, number: next++, text: expandTabs(line.slice(1) || " ") };
+    if (kind === " ") { old++; return { kind, number: next++, text: expandTabs(line.slice(1) || " ") }; }
+    return { kind: "", text: expandTabs(line) };
   });
 }
 
 export default class Changes extends View {
   init(_props, cx) {
     this.files = []; this.rows = []; this.diffWidth = 0; this.message = ""; this.handle = cx.focus_handle();
+    this.overlay = props()?.overlay ?? null;
     this.input = InputState.new({ placeholder: "Commit message" });
     this.input.on("change", (_e, cx) => {
       const hadMessage = Boolean(this.message.trim());
@@ -188,6 +210,7 @@ export default class Changes extends View {
     this.repos = null; this.repo = null; this.menu = null; this.generation = 0; this.confirm = null;
     this.refresh(cx);
     cx.timer.every(10000, (cx) => this.refresh(cx));
+    if (this.overlay) cx.timer.after(50, () => this.handle.focus());
   }
 
   watch(root, cx) {
@@ -389,7 +412,8 @@ export default class Changes extends View {
 
   setLines(lines) {
     this.rows = diffRows(lines);
-    this.diffWidth = Math.max(300, ...lines.map(line => line.length * 7 + 110));
+    const widest = this.rows.reduce((n, row) => Math.max(n, row.text.length), 0);
+    this.diffWidth = Math.max(300, widest * CHAR_WIDTH + ROW_CHROME_WIDTH);
   }
 
   pick(path, cx) {
@@ -531,16 +555,19 @@ export default class Changes extends View {
         : this.mode === MODE_COMMIT ? "No changes in the last commit"
         : this.mode === MODE_UNPUSHED ? "No unpushed or uncommitted changes"
         : "No uncommitted changes");
-    return v_flex().id("changes").size_full().min_h(0).relative().rounded(10).overflow_hidden().border_1().border_color(t.border).text_color(t.foreground).text_size(13).track_focus(this.handle)
+    return v_flex().id("changes").size_full().min_h(0).relative().rounded(10).overflow_hidden().border_1().border_color(t.border).when(Boolean(this.overlay), (e) => e.bg(t.background)).text_color(t.foreground).text_size(13).track_focus(this.handle)
       .on_key_down((e, cx) => {
         if (e.key !== "escape") return;
         if (this.menu) { this.menu = null; cx.stop_propagation(); cx.notify(); return; }
-        if (this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); }
+        if (this.confirm) { this.confirm = null; cx.stop_propagation(); cx.notify(); return; }
+        if (this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); return; }
+        if (this.overlay) { closeOverlay(this.overlay); cx.stop_propagation(); }
       })
       .child(h_flex().h(HEADER_HEIGHT).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
         .child(div().font_semibold().child("Changes"))
         .child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted).child(`${this.files.length} files`))
-        .child(div().flex_1()).child(div().text_size(11).text_color(t.ansi2).child(`+${add}`)).child(div().text_size(11).text_color(t.ansi1).child(`−${del}`)))
+        .child(div().flex_1()).child(div().text_size(11).text_color(t.ansi2).child(`+${add}`)).child(div().text_size(11).text_color(t.ansi1).child(`−${del}`))
+        .when(Boolean(this.overlay), (e) => e.child(div().id("changes-close").size(22).flex_none().flex().items_center().justify_center().rounded(6).text_size(12).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click((_e, _cx) => closeOverlay(this.overlay)).child("✕"))))
       .child(h_flex().h(SELECTOR_HEIGHT).flex_none().px(10).gap(6).items_center().border_b(1).border_color(t.border)
         .child(this.chip("changes-repo", repoName, this.menu === "repos", (this.repos?.length ?? 0) > 1, (_cx) => this.toggleMenu("repos", _cx), t))
         .child(this.chip("changes-mode", MODE_LABEL[this.mode], this.menu === "mode", true, (_cx) => this.toggleMenu("mode", _cx), t))
