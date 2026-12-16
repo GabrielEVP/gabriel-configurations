@@ -1,0 +1,32 @@
+onboarding = false
+
+[ui.toast]
+delivery = "herdr"
+
+[ui.sound]
+enabled = true
+
+[ui]
+status_indicators = "dots"
+
+[theme]
+name = "vesper"
+auto_switch = false
+
+# acento blanco en vez del naranja de vesper (lo hereda corral)
+[theme.custom]
+accent = "#f2f2f2"
+peach = "#f2f2f2"
+
+# Desactivado: el replay de historial de panes reescribe apps en alternate
+# screen (agentes) con artefactos y guarda salida de terminal en disco.
+# [experimental]
+# pane_history = false
+
+[keys]
+# corral: sidebar Explorer / SCM / GitHub (login: prefix -> ctrl+b)
+# wrapper: reclaims a restored Corral pane instead of splitting a second one
+[[keys.command]]
+key = "prefix+shift+s"
+type = "shell"
+command = "/home/gabriel/.local/bin/herdr-corral-open"
