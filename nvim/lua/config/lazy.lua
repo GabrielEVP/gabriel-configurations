@@ -5,6 +5,10 @@ vim.g.noice_enabled = true
 -- Node.js configuration - always use latest stable version
 vim.g.node_host_prog = vim.fn.exepath("node") or "/usr/local/bin/node"
 -- Ensure we're using a recent Node version for LSPs and plugins
+if vim.fn.executable("node") == 1 then
+  local node_version = vim.fn.system("node --version"):gsub("\n", "")
+  print("Using Node.js version: " .. node_version)
+end
 
 -- Spell-checking
 vim.opt.spell = true -- activa spell checker
@@ -66,8 +70,6 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.lang.typescript" },
     { import = "lazyvim.plugins.extras.lang.angular" },
     { import = "lazyvim.plugins.extras.lang.java" },
-    { import = "lazyvim.plugins.extras.lang.tailwind" },
-    { import = "lazyvim.plugins.extras.lang.sql" },
     { import = "lazyvim.plugins.extras.lang.astro" },
     { import = "lazyvim.plugins.extras.lang.go" },
     { import = "lazyvim.plugins.extras.lang.nix" },

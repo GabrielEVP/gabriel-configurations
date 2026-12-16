@@ -1,93 +1,102 @@
 [
   {
-    "plugin_id": "corral",
-    "name": "Corral",
-    "version": "0.1.11",
+    "plugin_id": "chmarax.gitview",
+    "name": "gitview",
+    "version": "0.4.0",
     "min_herdr_version": "0.7.0",
-    "description": "VS Code-style left sidebar: Explorer / SCM / GitHub for Herdr",
-    "manifest_path": "/home/gabriel/.config/herdr/plugins/github-installations/corral-78e330ba9450/276052-0/checkout/herdr-plugin.toml",
-    "plugin_root": "/home/gabriel/.config/herdr/plugins/github-installations/corral-78e330ba9450/276052-0/checkout",
+    "description": "Two-pane git view: changed files + diff, Enter opens nvim",
+    "manifest_path": "/Users/gabrielvargas/.config/herdr/plugins/github-installations/chmarax.gitview-57cd0959dba0/24811-0/checkout/herdr-plugin.toml",
+    "plugin_root": "/Users/gabrielvargas/.config/herdr/plugins/github-installations/chmarax.gitview-57cd0959dba0/24811-0/checkout",
     "enabled": true,
     "platforms": [
+      "macos",
       "linux"
     ],
-    "startup": [
+    "build": [
       {
         "command": [
           "bash",
-          "scripts/seed-config.sh"
+          "herdr/install.sh"
         ]
       }
     ],
     "actions": [
       {
-        "id": "open",
-        "title": "Open Corral sidebar",
-        "description": "Open the Corral sidebar docked on the left (Explorer / SCM / GitHub).",
+        "id": "toggle",
+        "title": "gitview: toggle sidebar",
         "contexts": [
+          "pane",
           "workspace"
         ],
         "command": [
-          "bash",
-          "scripts/open-corral.sh"
+          "sh",
+          "-c",
+          "exec sh \"$HERDR_PLUGIN_ROOT/herdr/run.sh\" toggle"
+        ]
+      },
+      {
+        "id": "toggle-tab",
+        "title": "gitview: toggle in own tab",
+        "contexts": [
+          "pane",
+          "workspace"
+        ],
+        "command": [
+          "sh",
+          "-c",
+          "exec sh \"$HERDR_PLUGIN_ROOT/herdr/run.sh\" toggle-tab"
         ]
       }
     ],
     "panes": [
       {
-        "id": "sidebar",
-        "title": "Sidebar",
+        "id": "ask",
+        "title": "gitview: confirm",
+        "placement": "overlay",
+        "command": [
+          "sh",
+          "-c",
+          "exec sh \"$HERDR_PLUGIN_ROOT/herdr/run.sh\" ask"
+        ]
+      },
+      {
+        "id": "list",
+        "title": "gitview: files",
         "placement": "split",
         "command": [
-          "corral"
+          "sh",
+          "-c",
+          "exec sh \"$HERDR_PLUGIN_ROOT/herdr/run.sh\" list"
+        ]
+      },
+      {
+        "id": "pick-agent",
+        "title": "gitview: send to agent",
+        "placement": "overlay",
+        "command": [
+          "sh",
+          "-c",
+          "exec sh \"$HERDR_PLUGIN_ROOT/herdr/run.sh\" pick-agent"
+        ]
+      },
+      {
+        "id": "preview",
+        "title": "gitview: diff",
+        "placement": "split",
+        "command": [
+          "sh",
+          "-c",
+          "exec sh \"$HERDR_PLUGIN_ROOT/herdr/run.sh\" preview"
         ]
       }
     ],
     "source": {
       "kind": "github",
-      "owner": "xifan2333",
-      "repo": "herdr-corral",
-      "resolved_commit": "655310184871ac9106f06dbb2f9dde4c7316f677",
-      "managed_path": "/home/gabriel/.config/herdr/plugins/github-installations/corral-78e330ba9450/276052-0/checkout",
-      "installed_unix_ms": 1794139806199
-    }
-  },
-  {
-    "plugin_id": "corral-preview",
-    "name": "Corral Preview",
-    "version": "0.1.0",
-    "min_herdr_version": "0.7.0",
-    "description": "Run diff previews and commands inside Herdr popups. Used by Corral.",
-    "manifest_path": "/home/gabriel/.config/corral/preview-plugin/herdr-plugin.toml",
-    "plugin_root": "/home/gabriel/.config/corral/preview-plugin",
-    "enabled": true,
-    "platforms": [
-      "linux"
-    ],
-    "panes": [
-      {
-        "id": "diff",
-        "title": "Corral Diff",
-        "placement": "popup",
-        "command": [
-          "bash",
-          "-c",
-          "exec bash \"$HERDR_PLUGIN_ROOT/diff-browser.sh\""
-        ]
-      },
-      {
-        "id": "popup",
-        "title": "Corral Preview",
-        "placement": "popup",
-        "command": [
-          "bash",
-          "-c",
-          "exec bash \"$HERDR_PLUGIN_ROOT/run.sh\""
-        ]
-      }
-    ],
-    "source": {
-      "kind": "local"
+      "owner": "ChmaraX",
+      "repo": "herdr-gitview",
+      "resolved_commit": "8d95b48ae083c569d2a4ea1ee2f6d2ba5476a865",
+      "managed_path": "/Users/gabrielvargas/.config/herdr/plugins/github-installations/chmarax.gitview-57cd0959dba0/24811-0/checkout",
+      "installed_unix_ms": 1793551177584
     }
   }
 ]

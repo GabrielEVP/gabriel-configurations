@@ -13,16 +13,15 @@
   "lsp": {
     "angular": {
       "command": [
-        "/home/gabriel/.local/lib/angular-ls/node_modules/.bin/ngserver",
+        "/Users/gabrielvargas/.local/share/nvim/mason/bin/ngserver",
         "--stdio",
         "--tsProbeLocations",
-        "/home/gabriel/.local/lib/angular-ls/node_modules/typescript/lib",
+        "/Users/gabrielvargas/.local/share/nvim/mason/packages/angular-language-server/node_modules/typescript/lib",
         "--ngProbeLocations",
-        "/home/gabriel/.local/lib/angular-ls/node_modules/@angular/language-service"
+        "/Users/gabrielvargas/.local/share/nvim/mason/packages/angular-language-server/node_modules/@angular/language-service"
       ],
       "extensions": [
-        ".ts",
-        ".html"
+        ".ts"
       ]
     }
   },
@@ -34,13 +33,13 @@
     },
     "docker": {
       "command": [
-        "uvx",
-        "mcp-server-docker"
+        "docker",
+        "mcp",
+        "gateway",
+        "run",
+        "--transport=stdio"
       ],
       "enabled": true,
-      "environment": {
-        "DOCKER_HOST": "unix:///var/run/docker.sock"
-      },
       "type": "local"
     },
     "gh_grep": {
@@ -50,7 +49,7 @@
     },
     "github": {
       "command": [
-        "/home/gabriel/.local/bin/github-mcp",
+        "/opt/homebrew/bin/github-mcp-server",
         "stdio"
       ],
       "enabled": true,
@@ -61,12 +60,9 @@
     },
     "playwright": {
       "command": [
-        "/usr/bin/npx",
+        "npx",
         "-y",
-        "@playwright/mcp@latest",
-        "--headless",
-        "--browser",
-        "chromium"
+        "@playwright/mcp@latest"
       ],
       "enabled": true,
       "environment": {},

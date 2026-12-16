@@ -4,6 +4,36 @@
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
 
+vim.keymap.set("n", "<leader>cc", function()
+  if not vim.env.TMUX or not vim.env.TMUX_PANE then
+    vim.notify("Open Neovim inside tmux to open the Codex pane", vim.log.levels.ERROR)
+    return
+  end
+
+  local codex = vim.fn.exepath("codex")
+  if codex == "" then
+    vim.notify("Codex executable not found in PATH", vim.log.levels.ERROR)
+    return
+  end
+
+  vim.system({
+    "tmux",
+    "split-window",
+    "-h",
+    "-t",
+    vim.env.TMUX_PANE,
+    "-c",
+    vim.fn.getcwd(),
+    vim.fn.shellescape(codex),
+  }, { text = true }, function(result)
+    if result.code ~= 0 then
+      vim.schedule(function()
+        vim.notify("Could not open Codex pane: " .. (result.stderr or ""), vim.log.levels.ERROR)
+      end)
+    end
+  end)
+end, { desc = "Codex (tmux pane right)" })
+
 -- Map Ctrl+b in insert mode to delete to the end of the word without leaving insert mode
 vim.keymap.set("i", "<C-b>", "<C-o>de")
 

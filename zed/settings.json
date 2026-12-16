@@ -1,25 +1,34 @@
 {
-  "cli_default_open_behavior": "existing_window",
   "outline_panel": {
-    "dock": "left"
+    "dock": "right"
   },
   "collaboration_panel": {
-    "button": false,
-    "dock": "left"
+    "dock": "right"
   },
   "git_panel": {
-    "dock": "left"
+    "dock": "right"
+  },
+  "agent_servers": {
+    "your_agent": {
+      "type": "custom",
+      "command": "path_to_executable",
+      "args": [],
+      "env": {}
+    }
   },
   "context_servers": {
     "mcp-server-github": {
-      "enabled": false,
-      "settings": {}
+      "enabled": true,
+      "settings": {
+        "github_personal_access_token": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAIKMPNc7wh0BhcZ+5DrBC+4SfUo/2WgX5do+ILwLu1B gabrielenriquevargas2001@gmail.com"
+      }
     }
   },
   "edit_predictions": {
     "provider": "zed",
     "mode": "eager"
   },
+  "icon_theme": "Ton Dark Theme",
   "toolbar": {
     "quick_actions": false
   },
@@ -30,9 +39,7 @@
     "env": {
       "ZED_TERMINAL": "1"
     },
-    "line_height": {
-      "custom": 1.25
-    }
+    "line_height": { "custom": 1.25 }
   },
   "project_panel": {
     "dock": "left",
@@ -42,8 +49,18 @@
     "tool_permissions": {
       "default": "allow"
     },
-    "dock": "right",
-    "model_parameters": []
+    "dock": "left",
+    "inline_assistant_model": {
+      "provider": "copilot_chat",
+      "model": "claude-4-sonnet"
+    },
+    "model_parameters": [],
+    "default_model": {
+      "effort": "high",
+      "enable_thinking": true,
+      "provider": "copilot_chat",
+      "model": "gpt-5-mini"
+    }
   },
   "vim_mode": true,
   "vim": {
@@ -57,7 +74,7 @@
   "theme": {
     "mode": "dark",
     "light": "Kanagawa Lotus",
-    "dark": "Ghostty"
+    "dark": "Atom"
   },
   "diagnostics": {
     "inline": {

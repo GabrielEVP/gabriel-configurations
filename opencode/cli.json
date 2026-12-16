@@ -1,14 +1,13 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "theme": {
-    "name": "gabriel-theme"
+    "name": "ghostty"
   },
   "diffs": {
     "wrap": "word"
   },
   "terminal": {
-    "title": true,
-    "copy": "select"
+    "title": false
   },
   "session": {
     "sidebar": "hide",
@@ -17,32 +16,11 @@
     "markdown": "rendered",
     "grouping": "auto",
     "verbosity": "high",
-    "image_preview": true,
-    "submit_scroll": "bottom",
-    "permissions": "autoaccept"
+    "image_preview": true
   },
   "animations": true,
   "tabs": {
     "scope": "cwd",
-    "mode": "on"
-  },
-  "scroll": {
-    "acceleration": true
-  },
-  "prompt": {
-    "paste": "full",
-    "image_preview": true
-  },
-  "leader": {
-    "timeout": 2500
-  },
-  "attention": {
-    "notifications": true,
-    "sound": true,
-    "volume": 0.7999999999999999
-  },
-  "highlights": true,
-  "debug": {
-    "devtools": false
+    "mode": "off"
   }
 }

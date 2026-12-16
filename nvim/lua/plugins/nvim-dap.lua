@@ -1,14 +1,5 @@
 -- This file contains the configuration for the nvim-dap plugin in Neovim.
 
-local function get_args(config)
-  local args = type(config.args) == "function" and (config.args() or {}) or config.args or {}
-  config = vim.deepcopy(config)
-  config.args = function()
-    local new_args = vim.fn.input("Run with args: ", table.concat(args, " "))
-    return vim.split(vim.fn.expand(new_args), " ")
-  end
-end
-
 return {
   {
     -- Plugin: nvim-dap
@@ -185,7 +176,9 @@ return {
       end
 
       -- Load launch configurations from .vscode/launch.json if it exists
-      -- (nvim-dap now reads .vscode/launch.json automatically)
+      if vim.fn.filereadable(".vscode/launch.json") then
+        vscode.load_launchjs()
+      end
 
       -- Function to load environment variables
       local function load_env_variables()

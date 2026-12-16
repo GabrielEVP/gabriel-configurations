@@ -65,28 +65,6 @@ return {
     config = true, -- Use default configuration
   },
 
-  -- Disable nix linters/formatters that are not installed to avoid errors
-  {
-    "mfussenegger/nvim-lint",
-    optional = true,
-    opts = function(_, opts)
-      if vim.fn.executable("statix") == 0 then
-        opts.linters_by_ft = opts.linters_by_ft or {}
-        opts.linters_by_ft.nix = nil
-      end
-    end,
-  },
-  {
-    "stevearc/conform.nvim",
-    optional = true,
-    opts = function(_, opts)
-      if vim.fn.executable("nixfmt") == 0 then
-        opts.formatters_by_ft = opts.formatters_by_ft or {}
-        opts.formatters_by_ft.nix = nil
-      end
-    end,
-  },
-
   -- Remove inlay hints from default configuration
   {
     -- Plugin: nvim-lspconfig
@@ -106,7 +84,7 @@ return {
         nil_ls = {
           -- Configuration for nil (Nix Language Server), already installed via nix
           cmd = { "nil" },
-          autostart = vim.fn.executable("nil") == 1,
+          autostart = true,
           mason = false, -- Explicitly disable mason management for nil_ls
           settings = {
             ["nil"] = {

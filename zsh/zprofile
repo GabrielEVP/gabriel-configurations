@@ -1,4 +1,1 @@
-# Homebrew (Linuxbrew) - solo si está instalado
-if command -v /home/linuxbrew/.linuxbrew/bin/brew &>/dev/null; then
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-fi
+eval "$(/opt/homebrew/bin/brew shellenv)"

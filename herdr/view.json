@@ -1,13 +1,31 @@
 {
-  "active": "spd04bfab9ae1b8055d7303bde0fd04bcc",
+  "active": "sp7ea2f911bd0c5feb076097f548bf3d5b",
   "spaces": {
     "sp30fb7dd4dbba5c9fcbbe64288fe6e953": "tbbf58d14cb26134b518b2b8f9da65566a",
-    "sp64161d3e81778c431f4f6a6b437be95a": "tbdc643a7b7c6fc460a8af76b2e8f4afdf",
-    "spd04bfab9ae1b8055d7303bde0fd04bcc": "tbaa373885e0e4fbc365e174a32188d52d"
+    "sp7ea2f911bd0c5feb076097f548bf3d5b": "tbb61e442f974f77348ab67534727f9f20",
+    "spa5fcc15fd269d083e74f8f481eae3309": "tb5b73288178c9e056fc0319285794a64e"
   },
   "tabs": {
-    "tbaa373885e0e4fbc365e174a32188d52d": {
-      "focused": "pc49a4413ff3c642b221f7958e94d2438",
+    "tb3b227fbda2b45ac7146692455b6b2746": {
+      "focused": "pb7eb28ee09a3045e8c0ccbd0d9c63fcf",
+      "before": [],
+      "zoomed": null,
+      "settled": null
+    },
+    "tb5b73288178c9e056fc0319285794a64e": {
+      "focused": "p3f842ae99e5f99decf765eb8f091013a",
+      "before": [],
+      "zoomed": null,
+      "settled": null
+    },
+    "tb5f8aa70ad2dd13463494f703cd77d782": {
+      "focused": "pf3bf08bceef0d7334f08d6c3a854e50e",
+      "before": [],
+      "zoomed": null,
+      "settled": null
+    },
+    "tbb61e442f974f77348ab67534727f9f20": {
+      "focused": "pdca4d9736d2b14337b0537ba887b3646",
       "before": [],
       "zoomed": null,
       "settled": null
@@ -18,8 +36,8 @@
       "zoomed": null,
       "settled": null
     },
-    "tbdc643a7b7c6fc460a8af76b2e8f4afdf": {
-      "focused": "p798f17b58905a447edc97789efa16e72",
+    "tbd8ae94dedf79c97743e1c20209181528": {
+      "focused": "peac188485315abc4bab47a003a3446ed",
       "before": [],
       "zoomed": null,
       "settled": null
@@ -28,7 +46,7 @@
   "recent": [
     {
       "name": "",
-      "folder": "/Users/gabrielvargas/Work/Personals/Cashly"
+      "folder": "/Users/gabrielvargas/Work/Clients/Parsun/Parsun-App"
     },
     {
       "name": "zz-test-guard",
@@ -181,11 +199,11 @@
       "seen": true
     },
     "t24": {
-      "word": "working",
+      "word": "idle",
       "seen": true
     },
     "t25": {
-      "word": "working",
+      "word": null,
       "seen": true
     },
     "t26": {
@@ -193,7 +211,7 @@
       "seen": true
     },
     "t27": {
-      "word": "working",
+      "word": "idle",
       "seen": true
     },
     "t28": {
@@ -232,8 +250,68 @@
       "word": null,
       "seen": true
     },
+    "t2k": {
+      "word": null,
+      "seen": true
+    },
+    "t2m": {
+      "word": "done",
+      "seen": true
+    },
+    "t2n": {
+      "word": "idle",
+      "seen": true
+    },
+    "t2p": {
+      "word": null,
+      "seen": true
+    },
+    "t2q": {
+      "word": null,
+      "seen": true
+    },
+    "t2r": {
+      "word": "done",
+      "seen": true
+    },
+    "t2s": {
+      "word": "done",
+      "seen": true
+    },
+    "t2t": {
+      "word": null,
+      "seen": true
+    },
+    "t2v": {
+      "word": null,
+      "seen": true
+    },
+    "t2w": {
+      "word": null,
+      "seen": true
+    },
+    "t2x": {
+      "word": null,
+      "seen": true
+    },
+    "t2y": {
+      "word": null,
+      "seen": true
+    },
+    "t2z": {
+      "word": null,
+      "seen": true
+    },
     "t3": {
       "word": null,
+      "seen": true
+    },
+    "t30": {
+      "word": null,
+      "seen": true
+    },
+    "t31": {
+      "word": "idle",
       "seen": true
     },
     "t4": {
